@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Benefits Lab</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f5ef;color:#152e35;font:16px/1.5 system-ui;margin:5% auto;width:min(1050px,92%)}header,footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}header{border-bottom:1px solid #bccac4;padding-bottom:16px}h1{font:normal clamp(36px,5vw,64px) Georgia;letter-spacing:-2px;margin:40px 0 24px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px}article{background:white;border:1px solid #dce3de;padding:6%;border-radius:18px}h2{margin:0;font-size:24px}p,small{color:#51656a}input,button,select{font:inherit;border:1px solid #c3cfca;border-radius:9px;padding:10px;background:white;color:inherit}input:not([type=checkbox]),select{display:block;width:100%;margin:5px 0 15px}button{background:#00644e;color:white;cursor:pointer;border:0;padding:11px 17px;margin:8px 0}button:hover{background:#094438}output{display:block;white-space:pre-wrap;background:#edf6f2;border-radius:10px;padding:16px;margin:16px 0}a{color:#00644e}label{display:block;margin:6px 0}footer{font-size:14px;margin-top:22px}b{letter-spacing:1px}
+</style>
+<header><b>BENEFITS LAB</b><small>Portfolio demo · Fictional data only</small></header>
+<h1>Employee benefits desk</h1>
+<main><article><h2>ClaimDesk</h2><p>Check documents and follow a review.</p>
+<form id="claim"><label>Sample reference<input name="reference" required pattern="DEMO-[0-9]{3,8}" value="DEMO-101"></label>
+<label>Expense<select name="category"><option value="visit">Clinic visit</option><option value="hospital">Hospital stay</option></select></label>
+<label>Amount (₹)<input type="number" name="rupees" min="1" max="10000000" required value="850"></label>
+<label><input type="checkbox" name="doc" value="invoice" checked> Invoice</label>
+<label><input type="checkbox" name="doc" value="prescription" checked> Prescription</label>
+<label><input type="checkbox" name="doc" value="discharge_summary"> Discharge summary</label>
+<button>Record claim</button></form>
+<output id="status">Use a new reference for each different claim.</output>
+<button hidden id="advance">Advance review</button></article>
+<article><h2>PolicyLens</h2><p>Search the fictional employee handbook.</p>
+<form id="ask"><label>Question<input name="question" required minlength="2" maxlength="400" value="What documents do I need for a clinic visit?"></label><button>Find passage</button></form>
+<output id="result">Matching passages include a section reference.</output>
+<p>Try another question</p>
+<select id="sample" aria-label="Example questions"><option>How do I add my spouse?</option><option>Where is my digital card?</option><option>What is the filing deadline?</option><option>Is dental surgery covered?</option></select>
+<small>Search results are excerpts, not decisions about coverage.</small></article></main>
+<footer><a href="/desk/docs">ClaimDesk API</a><span>Nagendran P · Local demo</span><a href="/lens/docs">PolicyLens API</a></footer>
+<script>
+const el=id=>document.getElementById(id)
+let key
+async function post(url,data){
+ const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+ const value=await response.json()
+ if(!response.ok)throw Error(typeof value.detail==='string'?value.detail:'Check the input values.')
+ return value
+}
+async function showClaim(url,data){
+ el('advance').hidden=true
+ try{
+ const v=await post(url,data);key=v.id
+ el('status').textContent=v.reference+' · '+v.history.map(x=>x.stage.replaceAll('_',' ')).join(' → ')+(v.missing.length?'\nMissing: '+v.missing.join(', ')+'\nUse a new reference to resubmit.':'')
+ el('advance').hidden=!['queued','in_review'].includes(v.stage)
+ }catch(e){el('status').textContent=e.message}
+}
+el('claim').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);showClaim('/desk/claims',{reference:f.get('reference'),rupees:Number(f.get('rupees')),category:f.get('category'),documents:f.getAll('doc')})}
+el('advance').onclick=()=>showClaim('/desk/claims/'+key+'/advance')
+el('ask').onsubmit=async e=>{e.preventDefault();el('result').textContent='Searching…'
+try{const r=await post('/lens/search',{question:e.target.elements.question.value});el('result').textContent=(r.section?'Section '+r.section+' · '+r.method+'\n\n':'')+r.passage}catch(err){el('result').textContent=err.message}}
+el('sample').onchange=e=>{el('ask').elements.question.value=e.target.value;el('ask').requestSubmit()}
+el('sample').selectedIndex=-1
+</script></html>

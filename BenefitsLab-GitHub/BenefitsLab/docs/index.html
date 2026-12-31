@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Benefits Lab</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f5ef;color:#152e35;font:16px/1.5 system-ui;margin:5% auto;width:min(1050px,92%)}header,footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}header{border-bottom:1px solid #bccac4;padding-bottom:16px}h1{font:normal clamp(36px,5vw,64px) Georgia;letter-spacing:-2px;margin:40px 0 24px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px}article{background:white;border:1px solid #dce3de;padding:6%;border-radius:18px}h2{margin:0;font-size:24px}p,small{color:#51656a}input,button,select{font:inherit;border:1px solid #c3cfca;border-radius:9px;padding:10px;background:white;color:inherit}input:not([type=checkbox]),select{display:block;width:100%;margin:5px 0 15px}button{background:#00644e;color:white;cursor:pointer;border:0;padding:11px 17px;margin:8px 0}button:hover{background:#094438}output{display:block;white-space:pre-wrap;background:#edf6f2;border-radius:10px;padding:16px;margin:16px 0}a{color:#00644e}label{display:block;margin:6px 0}footer{font-size:14px;margin-top:22px}b{letter-spacing:1px}
+article{box-shadow:0 6px 20px #15363208} h2:before{display:inline-block;font:600 14px system-ui;color:#00644e;background:#e2f3ec;border-radius:50%;padding:9px;margin-right:12px;content:"01"}article+article h2:before{content:"02"}button:focus-visible{outline:3px solid #96bbad}header b{color:#00644e}</style>
+<header><b>BENEFITS LAB</b><small>Nagendran P &nbsp; / &nbsp; Portfolio demo</small></header>
+<h1>Employee benefits desk</h1><p style="margin:-10px 0 26px">Try a sample claim or search eight fictional handbook sections. All data stays in this tab and clears on refresh.</p>
+<main><article><h2>ClaimDesk</h2><p>Check documents and follow a review.</p>
+<form id="claim"><label>Sample reference<input name="reference" required pattern="DEMO-[0-9]{3,8}" value="DEMO-101"></label>
+<label>Expense<select name="category"><option value="visit">Clinic visit</option><option value="hospital">Hospital stay</option></select></label>
+<label>Amount (₹)<input type="number" name="rupees" min="1" max="10000000" required value="850"></label>
+<label><input type="checkbox" name="doc" value="invoice" checked> Invoice</label>
+<label><input type="checkbox" name="doc" value="prescription" checked> Prescription</label>
+<label><input type="checkbox" name="doc" value="discharge_summary"> Discharge summary</label>
+<button>Record claim</button></form>
+<output id="status">Ready to record · Sample data only</output>
+<button hidden id="advance">Advance review</button></article>
+<article><h2>PolicyLens</h2><p>Search the fictional employee handbook.</p>
+<form id="ask"><label>Question<input name="question" required minlength="2" maxlength="400" value="What documents do I need for a clinic visit?"></label><button>Find passage</button></form>
+<output id="result">Matching passages include a section reference.</output>
+<p>Try another question</p>
+<select id="sample" aria-label="Example questions"><option>How do I add my spouse?</option><option>Where is my digital card?</option><option>What is the filing deadline?</option><option>Is dental surgery covered?</option></select>
+<small>Search results are excerpts, not decisions about coverage.</small></article></main>
+<footer><span>Browser demo · TF-IDF search and simulated claim review</span><a href="https://github.com/Nagss-29">Nagendran on GitHub ↗</a></footer>
+<script>
+const el=id=>document.getElementById(id)
+let key
+
+const [terms,weights,rows,ids,passages]=[["21", "30", "add", "admission", "april", "attach", "benefits", "card", "check", "children", "claim", "claims", "clinic", "consultation", "correction", "corrections", "date", "days", "deadline", "dependent", "dependents", "digital", "discharge", "doctor", "download", "ecard", "electronic", "employee", "enrollment", "error", "family", "father", "file", "form", "help", "hospital", "hospitalization", "inpatient", "insurance", "invoice", "joining", "member", "mother", "opd", "opens", "outpatient", "parent", "parents", "pending", "portal", "prescription", "progress", "register", "reimbursement", "requests", "requires", "send", "service", "spouse", "status", "stay", "submission", "submit", "summary", "support", "team", "track", "typo", "view", "visit"], [2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.09861228866811, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.09861228866811, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.09861228866811, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274, 2.504077396776274], [[0.0, 0.3210413523545948, 0.3210413523545948, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.3210413523545948, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.2690577088748733, 0.0, 0.3210413523545948, 0.3210413523545948, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.3210413523545948, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.3210413523545948, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.3210413523545948, 0.0, 0.0, 0.0, 0.0, 0.0, 0.3210413523545948, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.3779644730092272, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.3779644730092272, 0.0, 0.0, 0.3779644730092272, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.3779644730092272, 0.0, 0.3779644730092272, 0.0, 0.3779644730092272, 0.3779644730092272, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.33898548911443566, 0.33898548911443566, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.33898548911443566, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.2840962959258261, 0.0, 0.0, 0.0, 0.33898548911443566, 0.0, 0.33898548911443566, 0.0, 0.0, 0.0, 0.0, 0.33898548911443566, 0.0, 0.0, 0.0, 0.0, 0.33898548911443566, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.33898548911443566], [0.0, 0.0, 0.0, 0.33898548911443566, 0.0, 0.33898548911443566, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.33898548911443566, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.33898548911443566, 0.33898548911443566, 0.33898548911443566, 0.0, 0.2840962959258261, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.33898548911443566, 0.0, 0.0, 0.33898548911443566, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.29099415037043286, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.29099415037043286, 0.0, 0.0, 0.0, 0.0, 0.29099415037043286, 0.4877516171697528, 0.29099415037043286, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.29099415037043286, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.29099415037043286, 0.0, 0.0, 0.0, 0.29099415037043286, 0.0, 0.0, 0.0, 0.29099415037043286, 0.29099415037043286, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.31622776601683794, 0.0, 0.31622776601683794, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.31622776601683794, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.31622776601683794, 0.31622776601683794, 0.0, 0.31622776601683794, 0.0, 0.0, 0.31622776601683794, 0.0, 0.0, 0.0, 0.0, 0.31622776601683794, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.31622776601683794, 0.0, 0.31622776601683794, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.3019757992713848, 0.360319425084864, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.360319425084864, 0.0, 0.0, 0.360319425084864, 0.360319425084864, 0.360319425084864, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.360319425084864, 0.0, 0.0, 0.360319425084864, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.23514838582671713, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.28058053458307497, 0.28058053458307497, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.28058053458307497, 0.0, 0.0, 0.0, 0.28058053458307497, 0.28058053458307497, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.28058053458307497, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5611610691661499, 0.28058053458307497, 0.0, 0.28058053458307497, 0.0, 0.0]], ["1.1", "1.2", "2.1", "2.2", "3.1", "3.2", "4.1", "4.2"], ["Register dependents within 30 days of joining.", "Parent enrollment opens in April.", "A clinic visit requires an invoice and a prescription.", "For a hospital stay, attach the invoice and discharge summary.", "File claims within 21 days of the service date.", "View claim status in the employee portal under Requests.", "Find the digital member card under My Benefits.", "Send corrections to the benefits team through the support form."]]
+function lookup(question){
+ const words=question.toLowerCase().match(/[a-z0-9_]{2,}/g)||[]
+ const vector=terms.map((t,i)=>words.filter(w=>w===t).length*weights[i])
+ const norm=Math.hypot(...vector)||1
+ const scores=rows.map(row=>row.reduce((s,x,i)=>s+x*vector[i],0)/norm)
+ const best=Math.max(...scores), i=scores.lastIndexOf(best)
+ return best<0.22?{passage:'No close match. Ask the benefits team.'}:{section:ids[i],method:'TF-IDF',passage:passages[i]}
+}
+const claims=new Map()
+async function post(url,data){
+ if(url==='/lens/search')return lookup(data.question)
+ if(url==='/desk/claims'){
+  const ref=data.reference,prior=claims.get(ref)
+  if(prior){
+   if(prior.input!==JSON.stringify(data))throw Error('Reference already used. Change the reference for a new claim.')
+   return prior
+  }
+  const missing=['invoice',data.category==='visit'?'prescription':'discharge_summary'].filter(d=>!data.documents.includes(d))
+  const stage=missing.length?'incomplete':'queued'
+  const rec={id:ref,reference:ref,input:JSON.stringify(data),missing,stage,history:[{stage}]}
+  claims.set(ref,rec)
+  return rec
+ }
+ const rec=claims.get(url.split('/')[3])
+ const stage=({queued:'in_review',in_review:'reviewed'})[rec.stage]
+ if(!stage)throw Error('Review cannot advance.')
+ rec.stage=stage
+ rec.history.push({stage})
+ return rec
+}
+async function showClaim(url,data){
+ el('advance').hidden=true
+ try{
+ const v=await post(url,data);key=v.id
+ el('status').textContent=v.reference+' · '+v.history.map(x=>x.stage.replaceAll('_',' ')).join(' → ')+(v.missing.length?'\nMissing: '+v.missing.join(', ')+'\nUse a new reference to resubmit.':'')
+ el('advance').hidden=!['queued','in_review'].includes(v.stage)
+ }catch(e){el('status').textContent=e.message}
+}
+el('claim').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);showClaim('/desk/claims',{reference:f.get('reference'),rupees:Number(f.get('rupees')),category:f.get('category'),documents:f.getAll('doc')})}
+el('advance').onclick=()=>showClaim('/desk/claims/'+key+'/advance')
+el('ask').onsubmit=async e=>{e.preventDefault();el('result').textContent='Searching…'
+try{const r=await post('/lens/search',{question:e.target.elements.question.value});el('result').textContent=(r.section?'Section '+r.section+' · '+r.method+'\n\n':'')+r.passage}catch(err){el('result').textContent=err.message}}
+el('sample').onchange=e=>{el('ask').elements.question.value=e.target.value;el('ask').requestSubmit()}
+el('sample').selectedIndex=-1
+</script></html>
