@@ -16,7 +16,7 @@ class LabTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        env = patch.dict(os.environ, CLAIMS_DB=temp.name+"/data.db", OLLAMA_MODEL="")
+        env = patch.dict(os.environ, DATABASE_URL="", CLAIMS_DB=temp.name+"/data.db", OLLAMA_MODEL="")
         env.start()
         self.addCleanup(env.stop)
 
@@ -73,3 +73,14 @@ class LabTests(unittest.TestCase):
     def test_routes(self):
         for url in ["/","/desk/docs","/lens/docs","/desk/openapi.json","/lens/openapi.json"]:
             self.assertEqual(client.get(url).status_code,200)
+
+    def test_queue_and_completion(self):
+        claim = self.create(documents=[]).json()
+        url = path+"/"+claim["id"]+"/complete"
+        self.assertEqual(client.post(url).json()["missing"], [])
+        self.assertEqual(client.post(url).status_code, 409)
+        self.assertEqual(self.create(documents=[]).json()["stage"], "queued")
+        self.create(reference="DEMO-456")
+        rows = client.get(path).json()
+        self.assertEqual([r["reference"] for r in rows], ["DEMO-456","DEMO-123"])
+        self.assertEqual(len(rows[1]["history"]), 2)
